@@ -1,0 +1,41 @@
+import streamlit as st
+import random
+
+# Function to generate keyword-rich product description
+def generate_description(name, info, tone, length):
+    keywords = list(set(info.lower().replace(',', '').replace('.', '').split()))
+    random.shuffle(keywords)
+    selected_keywords = ', '.join(keywords[:5])
+
+    tones = {
+        "Friendly": f"Discover how this amazing product can brighten your day! {name} is designed to meet your needs with features like {selected_keywords}. {info}",
+        "Professional": f"Introducing the {name}, engineered for excellence. Key features include {selected_keywords}. {info}",
+        "Witty": f"Say hello to your new favorite gadget – the {name}. It's got {selected_keywords}, and a personality to match! {info}",
+        "Minimalist": f"{name}: {selected_keywords}. {info}"
+    }
+
+    description = tones.get(tone, tones["Friendly"])
+    if length == "Short":
+        description = description[:150] + "..."
+    elif length == "Long":
+        description += " This product is ideal for users seeking advanced functionality and seamless integration into their lifestyle."
+
+    return description
+
+# Streamlit UI
+st.title("📝 Product Description Generator")
+
+st.subheader("Enter Product Details")
+product_name = st.text_input("Product Name")
+product_info = st.text_area("Product Information")
+
+tone = st.selectbox("Select Tone", ["Friendly", "Professional", "Witty", "Minimalist"])
+length = st.selectbox("Select Description Length", ["Short", "Medium", "Long"])
+
+if st.button("Generate Description"):
+    if product_name and product_info:
+        description = generate_description(product_name, product_info, tone, length)
+        st.markdown("### ✨ Generated Description")
+        st.write(description)
+    else:
+        st.warning("Please enter both product name and information to generate a description.")
